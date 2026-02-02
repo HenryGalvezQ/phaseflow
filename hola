@@ -1,0 +1,90 @@
+5. Estructura de carpetas (explicación)
+
+src/
+├─ components/                         # Componentes reutilizables y específicos
+│   ├─ admin/ # Carpeta para componentes de Admin 
+│   │   └─ AdminOverviewSection.vue # Cards de gestión para Home (admin) 
+│   │
+│   ├─ accountant/  # Carpeta para componentes del Contador
+│   │   └─ NewProjectsNotificationModal.vue # Modal que notifica al contador de proyectos por configurar
+│   │
+│   ├─ collaborator/ #: Carpeta para componentes de Colaborador
+│   │   └─ CollaboratorOverviewSection.vue #: Cards de gestión para Home (colaborador) 
+│   │
+│   ├─ layout/                         # Layouts globales
+│   │   ├─ AppLayout.vue               # Contenedor principal: SideBar + TopBarHome/TopBarProject + <slot> (Home/ProjectDetail)
+│   │   ├─ SideBar.vue                 # Barra lateral con navegación (links a Home, Aserores, Cronograma, etc.)
+│   │   ├─ TopBarHome.vue              # Barra superior para HomeView (saludo, perfil, logout)
+│   │   └─ TopBarProject.vue           # Barra superior para ProjectDetailView (volver, configuración: update/delete)
+│   │
+│   ├─ project-request/ # Componentes para Solicitudes de Proyecto 
+│   │   ├─ CreateRequestProjectForm.vue # Modal/formulario para que el cliente cree solicitudes (POST /project-requests)
+│   │   ├─ ProjectRequestDetailModal.vue  # Modal con todos los detalles de una solicitud
+│   │   ├─ ProjectRequestFilterBar.vue    # Barra de filtros avanzada para la tabla de solicitudes
+│   │   ├─ ProjectRequestCard.vue # Tarjeta para mostrar el estado de una solicitud en el Home del cliente
+│   │   └─ ProjectRequestTable.vue # Tabla de solicitudes para el admin con lógica de acciones por estado (GET /project-requests)
+│   ├─ project/                        # Carpeta para todos los componentes relacionados a proyecto
+│   │   ├─ CreateProjectSetupForm.vue    # Formulario para crear el proyecto (Paso 1 del wizard del admin)
+│   │   ├─ PaymentScheduleForm.vue     # Formulario para agrupar tareas en fases de pago (Paso 3 del wizard)
+│   │   ├─ CreateProjectForm.vue       # Modal/formulario de respaldo para crear proyectos
+│   │   ├─ UpdateProjectForm.vue       # Modal/formulario para actualizar proyectos (prefill con GET /projects/{id}, PUT /projects/{id})
+│   │   ├─ DeleteProjectForm.vue       # Modal/confirmación para eliminar proyectos (DELETE /projects/{id})
+│   │   ├─ ProjectsList.vue            # Listado de proyectos para ROLE_CLIENTE en HomeView (cards + watcher de refreshSignal)
+│   │   ├─ ProjectCard.vue             # Card individual de proyecto para grid (imagen, gradient, título, estado) :contentReference[oaicite:1]{index=1}
+│   │   ├─ ManageProjectsList.vue # Lista todos los proyectos (para admin)
+│   │   ├─ AssignedProjectsList.vue #: Lista de proyectos para Colaborador
+│   │   └─ ProjectFilterBar.vue #: Barra con filtros de búsqueda, estado, institución, especialidad y tipo
+│   │
+│   ├─ task/ # Carpeta para componentes de Tareas 
+│   │    ├─ CreateTaskForm.vue # Modal/formulario para crear tareas en un proyecto existente.
+│   │    ├─ UpdateTaskForm.vue # Modal/formulario para actualizar tareas en un proyecto existente.
+│   │    ├─ DeleteTaskForm.vue # Modal/confirmación para eliminar tareas en un proyecto existente.
+│   │    ├─ CreateTaskSetupForm.vue       # Formulario para crear tareas nuevas (Paso 2 del wizard del admin)
+│   │    ├─ UpdateTaskSetupForm.vue       # Formulario para revisar y editar tareas existentes (Paso 2 del wizard del admin).
+│   │    ├─ TaskList.vue # Componente genérico para renderizar una lista de tareas (su uso en ProjectDetailView fue reemplazado por un renderizado directo).
+│   │    └─ TaskStepper.vue  # Stepper visual para el progreso de creación de tareas
+│   │ 
+│   ├─ ui/ 
+│   │   ├─ ToastMessage.vue # Componente global para notificaciones flotantes 
+│   │   └─ NotificationBadge.vue # Insignia circular con ícono y contador numérico
+│   ├─ user/ # Carpeta para componentes de perfil de usuario 
+│   │   └─ UserProfileModal.vue # Modal para ver y editar datos personales y contraseña
+│   ├─ ClientForm.vue    # Modal/formulario para completar registro de cliente (GET /institutions, GET /specialties, POST /clients) 
+│   └─ (otros componentes genéricos, e.g. botones, iconos)
+│
+├─ views/                              # Vistas asociadas a rutas
+│   ├─ HomeView.vue                    # Dashboard principal que renderiza la vista adecuada para cada rol (Admin, Colaborador, Cliente) y gestiona los modales.
+│   ├─ ProjectDetailView.vue           # Vista de detalle de un proyecto ("/projects/:id"): AppLayout + TopBarProject + detalles + Update/Delete modals Vista de detalle,  muestra tareas agrupadas por fases e integra el CRUD completo de Tareas.
+│   ├─ ProjectRequestView.vue # Vista que alberga la tabla de solicitudes del admin.
+│   ├─ ProjectSetupView.vue            # Vista tipo "wizard" para que el admin configure proyecto y tareas.
+│   ├─ users/
+│   │   ├─ LoginView.vue              
+│   │   └─ RegisterView.vue           
+│   │               
+│   ├─ ClientsView.vue                 # Gestión de clientes (CRUD y listado)
+│   ├─ TasksView.vue                   # Gestión de tareas (CRUD y seguimiento)
+│   ├─ DocsView.vue                    # Repositorio documental (subida/descarga)
+│   ├─ CommView.vue                    # Comunicación y notificaciones
+│   └─ DashboardView.vue               # Panel de métricas y reportes básicos
+├─ router/
+│   └─ index.js                        # Definición de rutas y guards (meta.requiresAuth), rutas: "/", "/projects/:id", "/perfil", etc.
+├─ store/                              # Pinia store
+│   ├─ notifications.js # Store para gestionar las notificaciones globales
+│   ├─ ui.js # NUEVO: Store para estados de la UI, como la visibilidad de modales
+│   └─ auth.js                         # Manejo de token, user, clientId, initializeAuth(), login(), register()
+├─ services/                           # Funciones para consumir endpoints
+│   ├─ authService.js                  # login, register
+│   ├─ clientService.js               # Endpoints para Clientes (getMyClientProfile, createClient) y Usuarios (getAllUsers)
+│   ├─ userService.js # Endpoints para gestionar datos de usuario (ej. cambiar contraseña)
+│   ├─ projectService.js               # getProjectsByUserId, getProjectById, createProject, updateProject, deleteProject, getAssignedProjects()
+│   ├─ projectRequestService.js # Endpoints para gestionar solicitudes (createProjectRequest, getAllProjectRequests)
+│   ├─ specialtyService.js             # getAllSpecialties, getSpecialtyById 
+│   ├─ typeService.js                  # getAllTypes, getTypeById 
+│   ├─ institutionService.js           # getAllInstitutions, etc.
+│   ├─ taskService.js                  # CRUD de tareas y obtención de prioridades, changeTaskStatus() y getAllTaskStatuses()
+│   ├─ docService.js                   # Subida/descarga de documentos
+│   └─ commService.js                  # Gestión de comentarios/notificaciones
+├─ components/layout/                  # (alternativa, si decides extraer layouts fuera de components/; opcional)
+│   └─ ...
+├─ App.vue                             # Componente raíz: monta <router-view/> y el ToastMessage global
+└─ main.js                             # Punto de arranque: crea app, registra Pinia y Router
